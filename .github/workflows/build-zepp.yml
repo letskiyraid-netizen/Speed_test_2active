@@ -1,0 +1,40 @@
+
+name: Build ZeppSpeed for Amazfit Active 2 Round
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Extract source archive
+        run: |
+          mkdir -p work
+          unzip -q smartwatch-internet-speed-tester.zip -d work
+
+      - name: Set App ID and build Zepp package
+        working-directory: work/zepp
+        run: |
+          sed -i 's/"appId": 1739482/"appId": 1140230/' app.json
+          grep -q '"appId": 1140230' app.json
+          npm install
+          npx zeus build
+
+      - name: Upload Zepp package
+        uses: actions/upload-artifact@v4
+        with:
+          name: Speedtest-Zepp-package
+          path: work/zepp/dist/
+          if-no-files-found: error
